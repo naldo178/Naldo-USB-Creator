@@ -1,0 +1,26 @@
+name: Compilar Windows Alpha
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - run: python -m pip install pyinstaller==6.11.1
+      - run: python -m py_compile windows/naldo_usb_windows.py
+      - run: python -m PyInstaller --onefile --windowed --name Naldo-USB-Creator windows/naldo_usb_windows.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Naldo-USB-Creator-Windows-Alpha
+          path: dist/Naldo-USB-Creator.exe
+          if-no-files-found: error
