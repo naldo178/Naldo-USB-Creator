@@ -1,0 +1,4 @@
+Versão 1.3. Execute python3 naldo_usb.py. Ubuntu 24.04 LTS possui link predefinido. Outros sistemas: cole link direto HTTPS oficial. Windows: obtenha link temporário na Microsoft. Gravação Windows não suportada. Confira SHA-256 oficial antes de gravar. Download não testado em rede real. Versão anterior preservada na lógica de gravação.
+Versão 1.5: formatação independente da ISO. Instale os utilitários no Ubuntu:
+sudo apt install util-linux dosfstools exfatprogs ntfs-3g e2fsprogs btrfs-progs xfsprogs f2fs-tools
+Selecione o USB e clique em FORMATAR PENDRIVE. Apaga todas as partições, cria MBR com uma partição e verifica o tipo. Não é apagamento seguro. Limite inferior a 2 TiB. Teste em dispositivo sem dados importantes.
