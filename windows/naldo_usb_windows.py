@@ -19,7 +19,7 @@ style=ttk.Style(); style.theme_use('clam'); style.configure('TButton',padding=9,
 main=tk.Frame(root,bg='#10232d',padx=28,pady=22); main.pack(fill='both',expand=True)
 def label(t,size=11,color='#d3e5e9'):
     return tk.Label(main,text=t,font=('Sans',size),fg=color,bg='#10232d',anchor='w',justify='left',wraplength=610)
-label('NALDO  USB CREATOR',23,'white').pack(fill='x'); label('Windows • versão 2.0 Alpha').pack(fill='x',pady=(0,20))
+label('NALDO  USB CREATOR',23,'white').pack(fill='x'); label('Windows • versão 2.1 Advanced Alpha').pack(fill='x',pady=(0,20))
 iso=tk.StringVar(); choice=tk.StringVar(); status=tk.StringVar(value='Prévia: download e detecção USB. Gravação desativada.'); progress=tk.DoubleVar(); items=[]; busy=False; q=queue.Queue()
 label('1. Selecione a imagem ISO',13,'white').pack(fill='x'); row=tk.Frame(main,bg='#10232d'); row.pack(fill='x',pady=(6,16)); entry=ttk.Entry(row,textvariable=iso); entry.pack(side='left',fill='x',expand=True)
 def browse():
@@ -161,6 +161,36 @@ def refresh():
         if not items: status.set('Nenhum dispositivo USB elegível encontrado.')
     except Exception as e: status.set(str(e))
 refreshbtn=ttk.Button(row2,text='Atualizar',command=refresh); refreshbtn.pack(side='left',padx=(8,0))
+def advanced():
+    from unattend import OPTIONS, generate
+    win=tk.Toplevel(root); win.title('Personalização do Windows 11'); win.transient(root); win.grab_set()
+    f=ttk.Frame(win,padding=18); f.pack(fill='both',expand=True)
+    ttk.Label(f,text='Opções avançadas de instalação',font=('Sans',14)).pack(anchor='w')
+    vars={}
+    for k,title in OPTIONS:
+        vars[k]=tk.BooleanVar(value=False)
+        ttk.Checkbutton(f,text=title,variable=vars[k]).pack(anchor='w',pady=2)
+    name=tk.StringVar(value='Naldo'); ttk.Label(f,text='Nome da conta local').pack(anchor='w'); ttk.Entry(f,textvariable=name).pack(fill='x')
+    ttk.Label(f,text='Experimental: a compatibilidade depende da versão do Windows. Use ISO x64 em português do Brasil para a opção de idioma. Conta local sem senha inicial: configure uma senha após instalar. Não altera a ISO nem grava discos.',wraplength=480).pack(fill='x',pady=8)
+    def save():
+        try:
+            opts={k:v.get() for k,v in vars.items()}
+            if not any(opts.values()): raise ValueError('Selecione pelo menos uma opção.')
+            data=generate(opts,name.get())
+            if not messagebox.askyesno('Confirmar','As opções de hardware podem deixar o sistema sem suporte. Desativar criptografia reduz a proteção dos dados. Deseja exportar?',default='no',parent=win): return
+            folder=filedialog.askdirectory(parent=win,title='Escolha uma pasta ou a raiz do pendrive de instalação já preparado')
+            if not folder: return
+            dest=Path(folder)/'autounattend.xml'
+            with dest.open('xb') as out: out.write(data)
+            messagebox.showinfo('Exportado',str(dest)+'\nUse na raiz de uma mídia Windows já preparada. Valide em máquina virtual antes de usar.',parent=win)
+        except Exception as e: messagebox.showerror('Personalização',str(e),parent=win)
+    ttk.Button(f,text='Exportar autounattend.xml',command=save).pack(fill='x')
+    def requested():
+        for v in vars.values(): v.set(True)
+        name.set('Naldo')
+    ttk.Button(f,text='Selecionar perfil Naldo (todas as opções)',command=requested).pack(fill='x',pady=4)
+    ttk.Button(f,text='Fechar',command=win.destroy).pack(fill='x')
+ttk.Button(main,text='PERSONALIZAR INSTALAÇÃO DO WINDOWS',command=advanced).pack(fill='x',pady=4)
 label('Prévia segura: gravação e formatação desativadas.',11,'#ffcf80').pack(fill='x',pady=(5,15)); ttk.Progressbar(main,variable=progress,maximum=100).pack(fill='x'); tk.Label(main,textvariable=status,bg='#10232d',fg='white',wraplength=610,justify='left',anchor='w').pack(fill='x',pady=10)
 ttk.Button(main,text='INICIAR GRAVAÇÃO (em desenvolvimento)',state='disabled').pack(fill='x',pady=8)
 ttk.Button(main,text='FORMATAR PENDRIVE (em desenvolvimento)',state='disabled').pack(fill='x',pady=4)

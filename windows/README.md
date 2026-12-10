@@ -1,2 +1,2 @@
-# Windows 2.0 Alpha
-Prévia de interface, download paralelo e detecção USB via PowerShell. Gravação e formatação desativadas. Não testada em Windows. O GitHub Actions compila o EXE. O link oficial do Windows precisa ser obtido manualmente.
+# Windows 2.1 Advanced Alpha
+Exporta autounattend.xml para mídia Windows x64 já preparada. Perfil Naldo seleciona todas as opções solicitadas. Não altera ISO nem grava ou formata discos. As opções são experimentais, especialmente bypass de hardware e configuração offline. Não há garantia de funcionamento em todas as versões. Não contorna todos os requisitos de CPU. Idioma exige mídia pt-BR. Conta local sem senha inicial: defina senha após instalar. Teste em VM antes de usar. Não substitui arquivos XML existentes. Desativar criptografia diminui a proteção dos dados. O arquivo não automatiza seleção ou apagamento de disco.
