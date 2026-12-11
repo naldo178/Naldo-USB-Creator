@@ -1,0 +1,41 @@
+name: naldo-usb-creator
+base: core24
+version: '1.7.1-beta'
+summary: Create bootable USB drives
+description: |
+  Naldo USB Creator is a graphical utility
+  for creating bootable USB drives,
+  downloading Linux ISO images and
+  formatting USB storage devices.
+
+grade: devel
+confinement: classic
+
+apps:
+  naldo-usb-creator:
+    command: usr/bin/python3.12 $SNAP/naldo_usb.py
+    desktop: meta/gui/naldo-usb-creator.desktop
+
+parts:
+  application:
+    plugin: nil
+    source: .
+    override-build: |
+      install -m 755 naldo_usb.py \
+        "$CRAFT_PART_INSTALL/naldo_usb.py"
+    stage-packages:
+      - python3
+      - python3-qrcode
+      - libpython3.12-stdlib
+      - python3.12-minimal
+      - python3.12
+      - python3-tk
+      - ca-certificates
+      - util-linux
+      - dosfstools
+      - exfatprogs
+      - ntfs-3g
+      - e2fsprogs
+      - btrfs-progs
+      - xfsprogs
+      - f2fs-tools

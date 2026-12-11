@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Naldo USB Creator
+Comment=Create bootable USB drives
+Exec=naldo-usb-creator
+Terminal=false
+Type=Application
+Categories=System;Utility;

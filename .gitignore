@@ -1,0 +1,8 @@
+
+# Arquivos temporarios
+__pycache__/
+*.pyc
+*.bak
+*.backup-*
+*.pre-botao
+*.snap

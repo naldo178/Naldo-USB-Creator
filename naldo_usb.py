@@ -116,7 +116,7 @@ style=ttk.Style(); style.theme_use('clam'); style.configure('TButton',padding=9,
 main=tk.Frame(root,bg='#10232d',padx=28,pady=22); main.pack(fill='both',expand=True)
 def label(t,size=11,color='#d3e5e9'):
     return tk.Label(main,text=t,font=('Sans',size),fg=color,bg='#10232d',anchor='w',justify='left',wraplength=610)
-label('NALDO  USB CREATOR',23,'white').pack(fill='x'); label('Gravador e formatador USB  •  versão 1.5').pack(fill='x',pady=(0,20))
+label('NALDO  USB CREATOR',23,'white').pack(fill='x'); label('Gravador e formatador USB  •  versão 1.7.1').pack(fill='x',pady=(0,20))
 iso=tk.StringVar(); choice=tk.StringVar(); status=tk.StringVar(value='Selecione uma ISO e um dispositivo USB.'); progress=tk.DoubleVar(); items=[]; busy=False; q=queue.Queue()
 label('1. Selecione a imagem ISO',13,'white').pack(fill='x'); row=tk.Frame(main,bg='#10232d'); row.pack(fill='x',pady=(6,16)); entry=ttk.Entry(row,textvariable=iso); entry.pack(side='left',fill='x',expand=True)
 def browse():
@@ -125,8 +125,8 @@ def browse():
 browsebtn=ttk.Button(row,text='Procurar',command=browse); browsebtn.pack(side='left',padx=(8,0))
 def download_iso():
     links={'Windows 11':'https://www.microsoft.com/pt-br/software-download/windows11','Windows 10':'https://www.microsoft.com/pt-br/software-download/windows10ISO','Ubuntu':'https://ubuntu.com/download/desktop','Linux Mint':'https://linuxmint.com/download.php','Debian':'https://www.debian.org/distrib/','Fedora':'https://fedoraproject.org/workstation/download','Zorin OS':'https://zorin.com/os/download/','Kubuntu':'https://kubuntu.org/getkubuntu/','Lubuntu':'https://lubuntu.me/downloads/','Xubuntu':'https://xubuntu.org/download/','openSUSE':'https://get.opensuse.org/','Pop!_OS':'https://system76.com/pop/','Manjaro':'https://manjaro.org/products/download/x86'}
-    direct={'Ubuntu':'https://releases.ubuntu.com/24.04/ubuntu-24.04.5.1-desktop-amd64.iso'}
-    win=tk.Toplevel(root); win.title('Baixar ISO'); win.geometry('590x620'); win.transient(root); win.grab_set()
+    direct={'Ubuntu': 'https://releases.ubuntu.com/24.04/ubuntu-24.04.5.1-desktop-amd64.iso', 'Manjaro': 'https://download.manjaro.org/xfce/27.0/manjaro-xfce-27.0-261123-linux618.iso', 'Debian': 'https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/debian-13.8.0-amd64-netinst.iso'}
+    win=tk.Toplevel(root); win.title('Baixar ISO'); win.geometry('590x620'); win.resizable(True, True)
     frame=ttk.Frame(win,padding=20); frame.pack(fill='both',expand=True)
     ttk.Label(frame,text='Escolha Windows ou Linux',font=('Sans',14)).pack(anchor='w')
     pick=ttk.Combobox(frame,values=list(links),state='readonly'); pick.pack(fill='x',pady=8); pick.current(0)
@@ -319,4 +319,93 @@ def close():
 def auto():
     if not busy: refresh()
     root.after(3500,auto)
+
+def donate_pix():
+    win = tk.Toplevel(root)
+    win.title("Apoie este projeto")
+    win.geometry("440x550")
+    win.configure(bg="#111827")
+    win.resizable(False, False)
+
+    key = 'ebbd9a11-7173-408f-901e-5b467f0c8412'
+    pix = '00020126580014br.gov.bcb.pix0136ebbd9a11-7173-408f-901e-5b467f0c84125204000053039865802BR5918JOSINALDO DA SILVA6015FRANCO DA ROCHA62070503***63049F45'
+
+    def copy(value):
+        win.clipboard_clear()
+        win.clipboard_append(value)
+        win.update()
+        status.config(text="Copiado com sucesso!")
+
+    tk.Label(win, text="Apoie este projeto",
+        font=("Sans", 21, "bold"),
+        bg="#111827", fg="#34d399").pack(pady=15)
+
+    tk.Label(win,
+        text="Gostou do Naldo USB Creator?\n"
+             "Apoie o desenvolvimento com\n"
+             "uma doacao de qualquer valor.",
+        font=("Sans", 12),
+        bg="#111827", fg="white").pack(pady=8)
+
+    try:
+        import qrcode
+        qr = qrcode.QRCode(box_size=4, border=4)
+        qr.add_data(pix)
+        qr.make(fit=True)
+        matrix = qr.get_matrix()
+        size = len(matrix) * 4
+        img = tk.PhotoImage(width=size, height=size)
+        img.put("white", to=(0, 0, size, size))
+
+        for y, line in enumerate(matrix):
+            for x, dark in enumerate(line):
+                if dark:
+                    img.put("black", to=(
+                        x*4, y*4, x*4+4, y*4+4))
+
+        picture = tk.Label(win, image=img,
+                           bg="#111827")
+        picture.image = img
+        picture.pack(pady=8)
+    except Exception:
+        tk.Label(win, text="Doacao via Pix",
+            bg="#111827", fg="white").pack()
+
+    tk.Label(win, text="Josinaldo da Silva",
+        bg="#111827", fg="white",
+        font=("Sans", 12, "bold")).pack(pady=4)
+
+    ttk.Button(win, text="Copiar chave Pix",
+        command=lambda: copy(key)).pack(
+        fill="x", padx=30, pady=4)
+
+    ttk.Button(win, text="Pix Copia e Cola",
+        command=lambda: copy(pix)).pack(
+        fill="x", padx=30, pady=4)
+
+    status = tk.Label(win,
+        text="Obrigado pelo seu apoio!",
+        bg="#111827", fg="#34d399")
+    status.pack(pady=8)
+
+    ttk.Button(win, text="Fechar",
+        command=win.destroy).pack()
+
+
+
+
+donation_btn = tk.Button(
+    root, text="♥",
+    command=donate_pix,
+    font=("Sans", 16, "bold"),
+    bg="#263d49", fg="#ff5555",
+    relief="flat", bd=0,
+    cursor="hand2"
+)
+donation_btn.place(
+    relx=1.0, x=-20, y=25,
+    anchor="ne", width=32, height=32
+)
+donation_btn.lift()
+
 root.protocol('WM_DELETE_WINDOW',close); refresh(); root.after(150,poll); root.after(3500,auto); root.mainloop()
