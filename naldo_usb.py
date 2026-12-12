@@ -111,35 +111,69 @@ if len(sys.argv)>1 and sys.argv[1]=='--write':
 
 import tkinter as tk
 from tkinter import ttk,filedialog,messagebox
-root=tk.Tk(); root.title('Naldo USB Creator'); root.geometry('700x610'); root.minsize(580,500); root.configure(bg='#10232d')
+root=tk.Tk(); root.title('Naldo USB Creator'); root.geometry('700x520'); root.minsize(580,520); root.configure(bg='#10232d')
 style=ttk.Style(); style.theme_use('clam'); style.configure('TButton',padding=9,font=('Sans',11)); style.configure('TProgressbar',background='#27a879',troughcolor='#dce7e5'); style.configure('TCombobox',padding=6)
-main=tk.Frame(root,bg='#10232d',padx=28,pady=22); main.pack(fill='both',expand=True)
+main=tk.Frame(root,bg='#10232d',padx=28,pady=12); main.pack(fill='both',expand=True)
 def label(t,size=11,color='#d3e5e9'):
     return tk.Label(main,text=t,font=('Sans',size),fg=color,bg='#10232d',anchor='w',justify='left',wraplength=610)
-label('NALDO  USB CREATOR',23,'white').pack(fill='x'); label('Gravador e formatador USB  •  versão 1.7.1').pack(fill='x',pady=(0,20))
+label('NALDO  USB CREATOR',23,'white').pack(fill='x'); label('Gravador e formatador USB  •  versão 2.1 Beta').pack(fill='x',pady=(0,12))
 iso=tk.StringVar(); choice=tk.StringVar(); status=tk.StringVar(value='Selecione uma ISO e um dispositivo USB.'); progress=tk.DoubleVar(); items=[]; busy=False; q=queue.Queue()
 label('1. Selecione a imagem ISO',13,'white').pack(fill='x'); row=tk.Frame(main,bg='#10232d'); row.pack(fill='x',pady=(6,16)); entry=ttk.Entry(row,textvariable=iso); entry.pack(side='left',fill='x',expand=True)
+ultima_pasta = Path.home() / 'Downloads'
 def browse():
-    p=filedialog.askopenfilename(filetypes=[('Imagem ISO ou IMG','*.iso *.img'),('Todos os arquivos','*')]);
-    if p: iso.set(p)
+    global ultima_pasta
+    if not ultima_pasta.is_dir(): ultima_pasta = Path.home()
+    p = filedialog.askopenfilename(title='Selecionar imagem ISO ou IMG', initialdir=str(ultima_pasta), filetypes=[('Imagens ISO e IMG','*.iso *.ISO *.img *.IMG'),('Todos os arquivos','*')])
+    if p:
+        iso.set(p)
+        ultima_pasta = Path(p).parent
+
 browsebtn=ttk.Button(row,text='Procurar',command=browse); browsebtn.pack(side='left',padx=(8,0))
 def download_iso():
-    links={'Windows 11':'https://www.microsoft.com/pt-br/software-download/windows11','Windows 10':'https://www.microsoft.com/pt-br/software-download/windows10ISO','Ubuntu':'https://ubuntu.com/download/desktop','Linux Mint':'https://linuxmint.com/download.php','Debian':'https://www.debian.org/distrib/','Fedora':'https://fedoraproject.org/workstation/download','Zorin OS':'https://zorin.com/os/download/','Kubuntu':'https://kubuntu.org/getkubuntu/','Lubuntu':'https://lubuntu.me/downloads/','Xubuntu':'https://xubuntu.org/download/','openSUSE':'https://get.opensuse.org/','Pop!_OS':'https://system76.com/pop/','Manjaro':'https://manjaro.org/products/download/x86'}
-    direct={'Ubuntu': 'https://releases.ubuntu.com/24.04/ubuntu-24.04.5.1-desktop-amd64.iso', 'Manjaro': 'https://download.manjaro.org/xfce/27.0/manjaro-xfce-27.0-261123-linux618.iso', 'Debian': 'https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/debian-13.8.0-amd64-netinst.iso'}
-    win=tk.Toplevel(root); win.title('Baixar ISO'); win.geometry('590x620'); win.resizable(True, True)
-    frame=ttk.Frame(win,padding=20); frame.pack(fill='both',expand=True)
-    ttk.Label(frame,text='Escolha Windows ou Linux',font=('Sans',14)).pack(anchor='w')
-    pick=ttk.Combobox(frame,values=list(links),state='readonly'); pick.pack(fill='x',pady=8); pick.current(0)
-    url=tk.StringVar(); msg=tk.StringVar(); pct=tk.DoubleVar(); events=queue.Queue(); cancel=threading.Event(); active=False
-    ttk.Label(frame,text='Link direto HTTPS da ISO (quando necessário)').pack(anchor='w'); field=ttk.Entry(frame,textvariable=url); field.pack(fill='x',pady=5)
-    def change(event=None):
-        url.set(direct.get(pick.get(),'')); msg.set('Pronto para baixar.' if url.get() else 'Abra o site oficial, gere ou copie o link direto da ISO e cole acima.')
-    pick.bind('<<ComboboxSelected>>',change); change()
-    def open_page():
-        if not webbrowser.open(links[pick.get()]): messagebox.showerror('Download','Não foi possível abrir o navegador.',parent=win)
-    official=ttk.Button(frame,text='Abrir site oficial para obter link',command=open_page); official.pack(fill='x',pady=5)
-    ttk.Label(frame,text='Acelerador: conexões simultâneas').pack(anchor='w',pady=(8,0))
-    connections=ttk.Combobox(frame,values=('1','2','4','8','16'),state='readonly'); connections.set('8'); connections.pack(fill='x',pady=5)
+
+    win=tk.Toplevel(root)
+    win.title('Baixar ISO Linux')
+    win.geometry('590x490')
+    win.resizable(True, True)
+
+    frame=ttk.Frame(win,padding=20)
+    frame.pack(fill='both',expand=True)
+
+    url=tk.StringVar()
+    msg=tk.StringVar()
+    pct=tk.DoubleVar()
+    events=queue.Queue()
+    cancel=threading.Event()
+    active=False
+
+    ttk.Label(frame,
+        text='Cole o link direto da imagem ISO Linux',
+        font=('Sans',14)).pack(anchor='w')
+
+    field=ttk.Entry(frame,textvariable=url)
+    field.pack(fill='x',pady=8)
+
+    def colar_link():
+        try:
+            url.set(win.clipboard_get().strip())
+        except tk.TclError:
+            messagebox.showwarning(
+                'Aviso','Copie um link primeiro.',
+                parent=win)
+
+    ttk.Button(frame,text='Colar link',
+        command=colar_link).pack(fill='x',pady=5)
+
+    ttk.Label(frame,
+        text='Acelerador: conexões simultâneas'
+        ).pack(anchor='w',pady=(8,0))
+
+    connections=ttk.Combobox(frame,
+        values=('1','2','4','8','16'),
+        state='readonly')
+    connections.set('8')
+    connections.pack(fill='x',pady=5)
+
     def task(link,system,workers):
         tmp=None
         try:
@@ -150,6 +184,7 @@ def download_iso():
                 if response.headers.get_content_type() in ('text/html','text/plain','application/json'): raise ValueError('Este link é uma página, não uma ISO. Copie o endereço do botão de download.')
                 name=urllib.parse.unquote(urllib.parse.urlsplit(response.geturl()).path.rsplit('/',1)[-1]); name=response.headers.get_filename() or name
                 name=Path(name).name
+                if re.search(r'windows|win(?:10|11)(?:[_ .-]|$)', name, re.I): raise ValueError('Esta versão é destinada a ISOs Linux.')
                 if not name.lower().endswith('.iso'): raise ValueError('O link não retornou um nome de arquivo ISO.')
                 folder=Path.home()/'Downloads'; folder.mkdir(exist_ok=True); dest=folder/name
                 total=int(response.headers.get('Content-Length') or 0); n=0; t=time.monotonic()
@@ -215,8 +250,8 @@ def download_iso():
         nonlocal active
         if active: return
         link=url.get().strip()
-        if not link: messagebox.showinfo('Link necessário','Obtenha o link direto no site oficial e cole no campo acima.',parent=win); return
-        active=True; cancel.clear(); pct.set(0); msg.set('Conectando ao servidor...'); go.config(state='disabled'); field.config(state='disabled'); pick.config(state='disabled'); connections.config(state='disabled'); stop.config(state='normal'); threading.Thread(target=task,args=(link,pick.get(),int(connections.get())),daemon=True).start()
+        if not link: messagebox.showinfo('Link necessário','Cole o link direto HTTPS da imagem ISO.',parent=win); return
+        active=True; cancel.clear(); pct.set(0); msg.set('Conectando ao servidor...'); go.config(state='disabled'); field.config(state='disabled'); connections.config(state='disabled'); stop.config(state='normal'); threading.Thread(target=task,args=(link,'ISO',int(connections.get())),daemon=True).start()
     go=ttk.Button(frame,text='BAIXAR ISO AGORA',command=begin); go.pack(fill='x',pady=5)
     ttk.Progressbar(frame,variable=pct,maximum=100).pack(fill='x',pady=8)
     ttk.Label(frame,textvariable=msg,wraplength=500).pack(fill='x')
@@ -230,11 +265,10 @@ def download_iso():
         while not events.empty():
             k,v=events.get()
             if k=='progress': last=v; continue
-            active=False; go.config(state='normal'); field.config(state='normal'); pick.config(state='readonly'); connections.config(state='readonly'); stop.config(state='disabled')
+            active=False; go.config(state='normal'); field.config(state='normal'); connections.config(state='readonly'); stop.config(state='disabled')
             if k=='done':
                 path,system=v; iso.set(path); pct.set(100); msg.set('Download concluído: '+Path(path).name)
-                if system.startswith('Windows'): messagebox.showwarning('Windows','ISO baixada. A gravação de Windows ainda não é compatível.',parent=win)
-                else: messagebox.showinfo('Download','ISO baixada e selecionada. Confira o SHA-256 oficial antes de gravar.',parent=win)
+                messagebox.showinfo('Download','ISO baixada e selecionada. Confira o SHA-256 oficial antes de gravar.',parent=win)
                 win.destroy(); return
             msg.set(v); last=None
         if last and active:
@@ -274,10 +308,12 @@ def start():
     if i<0 or i>=len(items) or not os.path.isfile(path): messagebox.showwarning('Seleção necessária','Escolha um arquivo e um dispositivo USB.'); return
     d=items[i]; key=identity(d)
     if os.path.getsize(path)>int(d['size']): messagebox.showerror('Espaço insuficiente','A imagem é maior que o dispositivo.'); return
+    if re.search(r'windows|win(?:10|11)(?:[_ .-]|$)', Path(path).name, re.I):
+        messagebox.showerror('ISO do Windows','Esta versão grava somente imagens Linux compatíveis com gravação direta.'); return
     if not messagebox.askyesno('Compatibilidade da imagem','Confirme que esta imagem é Linux e permite gravação direta. ISOs convencionais do Windows não são compatíveis.',default='no'): return
     if not messagebox.askyesno('CONFIRME A EXCLUSÃO',f"Apagar TODOS os dados de {combo.get()}?\n\nArquivo: {path}\n\nConfira se é o pendrive correto.",default='no'): return
     busy=True; progress.set(0); status.set('Solicitando autorização administrativa...'); startbtn.config(state='disabled'); formatbtn.config(state='disabled'); browsebtn.config(state='disabled'); downloadbtn.config(state='disabled'); refreshbtn.config(state='disabled'); combo.config(state='disabled'); entry.config(state='disabled'); threading.Thread(target=worker,args=(path,key),daemon=True).start()
-startbtn=ttk.Button(main,text='INICIAR GRAVAÇÃO',command=start); startbtn.pack(fill='x',pady=8)
+startbtn=ttk.Button(main,text='INICIAR GRAVAÇÃO',command=start); startbtn.pack(fill='x',pady=2)
 def format_dialog():
     global busy
     i=combo.current()
@@ -302,8 +338,11 @@ def format_dialog():
         threading.Thread(target=worker,args=(None,key,fmt),daemon=True).start()
     ttk.Button(f,text='FORMATAR PENDRIVE',command=go).pack(fill='x',pady=5)
     ttk.Button(f,text='Cancelar',command=win.destroy).pack(fill='x')
-formatbtn=ttk.Button(main,text='FORMATAR PENDRIVE (SEM ISO)',command=format_dialog); formatbtn.pack(fill='x',pady=4)
-label('Desenvolvido por Naldo Silva',10).pack(side='bottom',fill='x')
+formatbtn=ttk.Button(main,text='FORMATAR PENDRIVE (SEM ISO)',command=format_dialog); formatbtn.pack(fill='x',pady=2)
+style.configure('Compact.TButton', padding=(6,3), font=('Sans',10))
+startbtn.configure(style='Compact.TButton')
+formatbtn.configure(style='Compact.TButton')
+label('Desenvolvido por Naldo Silva © 2026 — Todos os direitos reservados.',9).pack(fill='x',pady=(4,0))
 def poll():
     global busy
     while not q.empty():
@@ -407,5 +446,41 @@ donation_btn.place(
     anchor="ne", width=32, height=32
 )
 donation_btn.lift()
+
+
+def menu_contexto_naldo(event):
+    campo = event.widget
+    campo.focus_set()
+
+    menu = tk.Menu(campo, tearoff=0)
+
+    menu.add_command(
+        label="Recortar",
+        command=lambda: campo.event_generate("<<Cut>>")
+    )
+    menu.add_command(
+        label="Copiar",
+        command=lambda: campo.event_generate("<<Copy>>")
+    )
+    menu.add_command(
+        label="Colar",
+        command=lambda: campo.event_generate("<<Paste>>")
+    )
+    menu.add_separator()
+    menu.add_command(
+        label="Selecionar tudo",
+        command=lambda: campo.select_range(0, "end")
+    )
+
+    try:
+        menu.tk_popup(event.x_root, event.y_root)
+    finally:
+        menu.grab_release()
+
+    return "break"
+
+root.bind_class("Entry", "<Button-3>", menu_contexto_naldo)
+root.bind_class("TEntry", "<Button-3>", menu_contexto_naldo)
+root.bind_class("TCombobox", "<Button-3>", menu_contexto_naldo)
 
 root.protocol('WM_DELETE_WINDOW',close); refresh(); root.after(150,poll); root.after(3500,auto); root.mainloop()

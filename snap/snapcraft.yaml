@@ -1,6 +1,6 @@
 name: naldo-usb-creator
 base: core24
-version: '1.7.1-beta'
+version: '2.1-beta'
 summary: Create bootable USB drives
 description: |
   Naldo USB Creator is a graphical utility
