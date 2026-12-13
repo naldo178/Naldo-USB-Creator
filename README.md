@@ -22,3 +22,12 @@ python3 naldo_usb.py
 - Suporte à gravação do Windows: em desenvolvimento.
 
 Desenvolvido por Naldo Silva.
+
+
+## Atualizacao 2.2 Beta
+- Nova area de suporte e melhorias.
+- Copiar e-mail de contato.
+- Relatar erros e enviar sugestoes.
+- Doacoes via Pix preservadas.
+
+Contato: josinaldosilva178@gmail.com
